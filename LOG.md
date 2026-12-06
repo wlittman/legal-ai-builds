@@ -178,3 +178,13 @@ Today I learned to propose, review, and accept changes the way software teams do
 1. A schema is a description of the exact form an answer must take: its fields, their types, which are required, and which answers are allowed.
 2. It guarantees the shape of the answer, not that the content is correct.
 3. Section 9.2 surprised me most. The review flagged language I had read past. Reasonable lawyers could disagree on it, so I kept it as a low-severity flag rather than calling it a false alarm.
+
+## Week 2, Flex Day (December 6, 2026)
+
+- Python checkpoint: Go. I can explain every section of `review_nda.py`, make small changes, and work out most errors, sometimes with help.
+- Self-check: answered all six questions without notes. Points I tightened:
+  - A variable is the labeled box, and it holds some kind of value: a string, a number, a list, or a dictionary. So `terms` is a variable holding a list, and `party` is a variable holding a string.
+  - Functions are not only the ones I define with `def` (such as `check_terms`). I also use built-in functions such as `print()` and `len()`, and functions from packages, such as `json.loads()` and `client.messages.create()`.
+  - When describing a program, cover it from start to finish: setup (load the key, create the connection), the work, the check (`stop_reason`), and the result.
+  - If a key leaks: revoke it first, replace it, check the usage page for unexpected charges, then fix the cause. The spending limit caps the damage meanwhile.
+- Change control: updated the NDA positions in my Fernway profile to match `prompts/nda_playbook.txt`, then copied the updated profile into my portfolio and committed it with a message explaining why, so every copy of the rule matches.
