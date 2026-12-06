@@ -158,3 +158,23 @@ Today I learned to propose, review, and accept changes the way software teams do
 1. An API is a set of rules for one program to ask another for something. In the restaurant comparison, my program is the customer, the API is the waiter carrying the order, and Anthropic's servers running Claude are the kitchen. The API key is like my account card: it proves who I am and who pays.
 2. The key lives only in `.env`, which `.gitignore` keeps off GitHub. `load_dotenv()` reads `.env`, and the Anthropic package finds the key by its name, `ANTHROPIC_API_KEY`, so the key never appears in my code.
 3. One NDA summary cost about a tenth of a cent (4,911 tokens in, 898 out, at $0.10 and $0.50 per million). Twenty would cost about two cents. Output tokens cost five times as much as input, so long answers drive the cost.
+
+## Week 2, Session 4 (December 4–6, 2026)
+
+- Built `review_nda.py`, which sends the Project Falcon NDA and my Fernway NDA playbook (`prompts/nda_playbook.txt`) to Claude with a schema, and saves a structured review to `outputs/falcon_review.json`. Each issue records the clause, what the NDA says, my playbook position, a severity, and whether a lawyer is needed.
+- Kept the playbook in its own file, separate from the code, so I can improve the instructions without touching the program.
+- What broke: twice, Claude hit the `max_tokens` cap, so the answer was cut off and Python could not read the incomplete JSON. Printing `stop_reason` showed `max_tokens`, so the cause was clear right away. Raised the cap to 16,000. The cap is a ceiling, not a charge: I pay only for the tokens used (about a quarter of a cent per review).
+- Improvement loop: ran the review, judged it as a lawyer, tightened the playbook, and ran it again. Tightened rules for:
+  - When a lawyer is needed: medium and high severity only.
+  - Term: 3 years standard; up to 5 low; more than 5 and up to 7 medium; more than 7 reject. Trade secrets must stay protected as long as they remain trade secrets.
+  - Return and destruction: a missing carve-out for backups and legal-hold copies is medium.
+  - Limitation of liability and indemnity: a clear limit on liability for breach is medium; "no liability arising from use" language inside a no-warranty clause is low, with a suggested clarifying sentence.
+- Findings: agreement type, term and governing law were correct. No substantive misses: I checked every playbook heading against the NDA, including the three the review did not mention (definition, compelled disclosure, injunctive relief). But the first runs had errors: the 7-year term was called acceptable instead of flagged, Return and Destruction was rated low, and Section 9.2 flipped between medium and low across runs. Each came from vague playbook wording, and tightening the wording fixed them.
+- Section 9.2: the review flagged "no liability arising from use" language inside the No Warranty clause. I first read it as a standard reliance disclaimer, but the wording is ambiguous about breach, so I kept the flag at low severity with a suggested clarifying sentence.
+- Used `git diff` to compare the review before and after a change, which worked only because I had committed the earlier version.
+
+**Questions**
+
+1. A schema is a description of the exact form an answer must take: its fields, their types, which are required, and which answers are allowed.
+2. It guarantees the shape of the answer, not that the content is correct.
+3. Section 9.2 surprised me most. The review flagged language I had read past. Reasonable lawyers could disagree on it, so I kept it as a low-severity flag rather than calling it a false alarm.
