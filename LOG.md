@@ -188,3 +188,20 @@ Today I learned to propose, review, and accept changes the way software teams do
   - When describing a program, cover it from start to finish: setup (load the key, create the connection), the work, the check (`stop_reason`), and the result.
   - If a key leaks: revoke it first, replace it, check the usage page for unexpected charges, then fix the cause. The spending limit caps the damage meanwhile.
 - Change control: updated the NDA positions in my Fernway profile to match `prompts/nda_playbook.txt`, then copied the updated profile into my portfolio and committed it with a message explaining why, so every copy of the rule matches.
+
+## Week 3, Session 1 (December 7, 2026)
+
+- Downloaded the ContractNLI dataset (607 real NDAs with annotated answers for 17 statements) and unpacked it into a `data` folder. Added `data/` to `.gitignore`, so the full dataset is never committed; I only need 20 NDAs.
+- Wrote `explore.py` to read the dataset's JSON into a Python dictionary and list its 17 statements.
+- Chose 5 statements that match my Fernway NDA playbook: no solicitation (my non-solicit position), permissible development of similar information (the independent development exclusion), return of confidential information and permissible post-agreement possession (my return or destroy position, including the backup carve-out), and inclusion of verbally conveyed information (my definition of confidential information).
+- Wrote `build_test_set.py`. In one sentence: it finds the five statements in the dataset, copies the first 20 NDAs with the annotators' five answers into a list of dictionaries, saves it as `eval/test_set.json`, and shows how the answers are spread for each statement. Took the first 20 rather than choosing them, to avoid bias.
+- Mix of answers: No solicitation is the most lopsided (19 of 20 NotMentioned), as I predicted. Return of confidential information is lopsided too (15 of 20 NotMentioned), likely because the statement says "upon termination" and many NDAs require return only on request.
+- Checked who made the answer key: a computational linguistics researcher and two crowd workers, not lawyers. That makes my own spot-checks more important.
+- Spot-checked one NDA on two statements and agreed with the annotators.
+- Added a credit note for the dataset (`eval/SOURCE.md`, CC BY 4.0) and committed the test set.
+
+**Questions**
+
+1. An answer key is the correct answer for each example, decided in advance by people, here the ContractNLI annotators. Using one written by someone else keeps me from agreeing with the AI after I see its answers. But it can be wrong, especially since the annotators were not lawyers.
+2. No solicitation had the most lopsided mix: 19 of 20 NDAs do not mention it. So a reviewer that always answered NotMentioned would score 95 percent on it without reading anything, and a high score there means little.
+3. I agreed with the annotators on my one spot-check. That is a small sample, so I will keep checking when the reviewer and the key disagree.
