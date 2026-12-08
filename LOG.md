@@ -205,3 +205,30 @@ Today I learned to propose, review, and accept changes the way software teams do
 1. An answer key is the correct answer for each example, decided in advance by people, here the ContractNLI annotators. Using one written by someone else keeps me from agreeing with the AI after I see its answers. But it can be wrong, especially since the annotators were not lawyers.
 2. No solicitation had the most lopsided mix: 19 of 20 NDAs do not mention it. So a reviewer that always answered NotMentioned would score 95 percent on it without reading anything, and a high score there means little.
 3. I agreed with the annotators on my one spot-check. That is a small sample, so I will keep checking when the reviewer and the key disagree.
+
+## Week 3, Session 2 (December 8, 2026)
+
+- Wrote version 1 of the evaluation instructions (`prompts/eval_prompt_v1.txt`), deliberately simple so later versions can be measured against it.
+- Wrote `evaluate.py`. In plain English: for each of the 15 development NDAs, it sends my instructions, the five statements, and the NDA to Claude (Haiku) with a schema; checks that Claude finished (`stop_reason`); compares each answer with the annotators' answer; prints the overall and per-statement scores; and saves the run.
+- Each run is saved under its own date and time (`eval/runs/2026-12-08_121148_dev.json`), so results are never overwritten. Last week, `review_nda.py` always saved to the same file name, so each run replaced the last.
+- Plain Python handles everything mechanical (looping, comparing, counting, saving); Claude does only the reading.
+
+**Baseline results (prompt v1, Haiku, 15 NDAs)**
+
+- Overall: 54 of 75 correct (72%). I predicted just over 70%.
+- By statement: Permissible development 14 of 15; No solicitation 13 of 15; Verbally conveyed information 11 of 15; Return of confidential information 8 of 15; Permissible post-agreement possession 8 of 15.
+- I predicted return or destroy would be hardest because it seemed the most vague. The two return-related statements tied for lowest.
+- Cost: 64,351 tokens in and 8,298 out, about 1 cent for 15 NDAs (about 70 cents per 1,000 NDAs).
+
+**What the mistakes show**
+
+- 18 of the 21 mistakes run one way: the annotators said NotMentioned, and Claude said the NDA addressed the statement. Claude reads more generously than the annotators. This may be over-reading by Claude or under-reading by the annotators; that is a real question for Session 3.
+- That pattern explains the two lowest scores: the return-related statements are the ones the annotators most often marked NotMentioned.
+- Only 2 mistakes went the other way (both NDA 21: Claude said NotMentioned where the key said Entailment), and 1 mixed up Contradiction and Entailment (NDA 5, verbally conveyed information).
+- A high score on a lopsided statement can mislead: on No solicitation, a reviewer that never read the NDAs and always answered NotMentioned would score about 14 of 15. Claude scored 13 of 15, slightly worse than not reading at all. By contrast, 14 of 15 on Permissible development, an evenly split statement, is genuinely good.
+
+**Questions**
+
+1. My baseline accuracy was 72%. The hardest statements were the two about return or destruction, at 8 of 15 each.
+2. Most mistakes were Claude finding support for a statement where the annotators found none: false positives, from reading more generously than the key.
+3. The program saves each run under its own name so I can compare runs: two identical runs to measure consistency, version 1 against version 2, and one model against another. If each run replaced the last, there would be nothing to compare.
