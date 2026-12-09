@@ -232,3 +232,38 @@ Today I learned to propose, review, and accept changes the way software teams do
 1. My baseline accuracy was 72%. The hardest statements were the two about return or destruction, at 8 of 15 each.
 2. Most mistakes were Claude finding support for a statement where the annotators found none: false positives, from reading more generously than the key.
 3. The program saves each run under its own name so I can compare runs: two identical runs to measure consistency, version 1 against version 2, and one model against another. If each run replaced the last, there would be nothing to compare.
+
+## Week 3, Session 3 (December 9, 2026)
+
+**Consistency**
+
+- Ran the baseline again with nothing changed. I guessed the score would differ, and it did: 72% the first time, 75% the second.
+- Wrote `compare_runs.py` to compare two runs answer by answer: 6 of 75 answers changed between two identical runs. That is my noise level: a change smaller than about 6 answers could be luck.
+
+**Studying the mistakes**
+
+- Wrote `show_nda.py` to save one NDA's text to a file so I could read the actual clause. I never change the run files; they are a record.
+- Studied three mistakes and sorted them in `eval/mistake_notes.md`:
+  - NDA 4, Return (kind C): the NDA requires return on request, not upon termination. The instructions did not say how strictly to read the statement's conditions.
+  - NDA 18, post-agreement possession (kind C): the NDA is silent on keeping copies, but Claude inferred from the duty to return that keeping copies was prohibited.
+  - NDA 21, permissible development (kind B): the NDA has no exclusions or development language at all, so the answer key appears wrong and Claude was right.
+- On NDA 21, the answer key looked wrong or questionable on 3 of its 5 statements. I did not change the key; I recorded it as a limit of the test set.
+
+**Version 2 of the instructions**
+
+- Copied version 1 to `prompts/eval_prompt_v2.txt` and added general rules from the kind C mistakes: support the statement as worded, including conditions such as "upon termination"; answer Contradiction only if the NDA expressly says the opposite; treat silence as NotMentioned rather than inferring the opposite. No rule names a specific NDA.
+
+**Results**
+
+- Development set (15 NDAs): 72% to 87% (65 of 75). The gain of 11 answers is well above the noise level of about 6.
+  - Return: 8 to 15 of 15. Post-agreement possession: 8 to 15 of 15.
+  - Trade-off: permissible development fell from 14 to 9 of 15. The stricter "clearly supports" wording likely made Claude stop treating an independently developed exclusion as support.
+- Held-out set (5 NDAs I never examined): version 1 scored 68% (17 of 25); version 2 scored 88% (22 of 25).
+  - Version 2 improved in the same places (Return 3 to 5; post-agreement possession 1 to 5) and slipped slightly in the same place (permissible development 5 to 4), so the rules appear to work on new NDAs rather than being tuned to the first 15.
+  - 25 answers is a small sample, so this is supporting evidence, not proof.
+
+**Questions**
+
+1. 6 of 75 answers changed between two identical runs. That number matters because a change in score smaller than it could be chance; only a bigger change is evidence of real improvement.
+2. Of the three mistakes I studied, two were kind C (the instructions were unclear) and one was kind B (the answer key was wrong). Kind A, Claude simply misreading a clear clause, did not appear in the three I studied.
+3. Version 2 helped on the held-out NDAs: 68% to 88%, in the same places it helped on the development set. I am fairly confident the improvement is real, but the held-out set is small, and the rules cost some accuracy on permissible development, which a future version should address and test on new NDAs.
