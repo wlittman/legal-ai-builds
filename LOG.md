@@ -267,3 +267,19 @@ Today I learned to propose, review, and accept changes the way software teams do
 1. 6 of 75 answers changed between two identical runs. That number matters because a change in score smaller than it could be chance; only a bigger change is evidence of real improvement.
 2. Of the three mistakes I studied, two were kind C (the instructions were unclear) and one was kind B (the answer key was wrong). Kind A, Claude simply misreading a clear clause, did not appear in the three I studied.
 3. Version 2 helped on the held-out NDAs: 68% to 88%, in the same places it helped on the development set. I am fairly confident the improvement is real, but the held-out set is small, and the rules cost some accuracy on permissible development, which a future version should address and test on new NDAs.
+
+## Week 3, Session 4 (December 11–12, 2026)
+
+- Ran the same evaluation (prompt version 2, the same 15 development NDAs) with a larger model, Claude Sonnet, and compared it with Haiku using `compare_runs.py`.
+- Results: Haiku 87% (65 of 75); Sonnet 92% (69 of 75). Sonnet fixed permissible development (15 of 15, against Haiku's 9 of 15) but was no better elsewhere, and slightly worse on Return and No solicitation.
+- Cost: Haiku about $0.012 for the run (about $0.81 per 1,000 NDAs); Sonnet about $0.146 (about $9.72 per 1,000 NDAs), about 12 times as much. Sonnet wrote far fewer output tokens, which is why it was not 20 times as much.
+- Decision: Haiku. The 4-answer difference is below my noise level of about 6, Sonnet costs about 12 times as much, and Haiku's errors mostly cause over-flagging, which a lawyer quickly catches, while Sonnet missed a non-solicit on one NDA. I would rerun this test whenever a new model is released.
+- Wrote `EVAL.md`: what I tested, the test set, results, consistency, what the mistakes taught me (kinds A, B and C, with examples), the model choice, limits, and next steps.
+- Wrote `README.md`, the repository's first front page, describing what the Contract Intake Agent does and how it was built. GitHub displays `README.md` automatically.
+
+**Questions**
+
+1. I chose Haiku: Sonnet's lead is within the noise, it costs about 12 times as much, and with human review built in, Haiku's errors (mostly over-flagging) are the safer kind.
+2. The most important limit is the answer key: it was made by trained annotators, not lawyers, and on one NDA it was wrong or questionable on 3 of 5 statements, so part of any score reflects errors in the key rather than in Claude.
+3. For a General Counsel: before relying on an AI tool, you need to know how often it is right, where it goes wrong, and whether its mistakes are the safe kind or the risky kind. This evaluation answers those questions with numbers, and it can be rerun whenever the instructions or the model change.
+
