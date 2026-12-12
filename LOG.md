@@ -243,6 +243,10 @@ Today I learned to propose, review, and accept changes the way software teams do
 **Studying the mistakes**
 
 - Wrote `show_nda.py` to save one NDA's text to a file so I could read the actual clause. I never change the run files; they are a record.
+- Kinds of mistakes, used to sort each disagreement between Claude and the answer key:
+  - Kind A, Claude was wrong: the NDA is clear, and Claude misread it.
+  - Kind B, the answer key is wrong or arguable: the annotators' answer does not match the NDA, or reasonable lawyers could disagree.
+  - Kind C, the instructions were unclear: Claude's answer followed from a gap in my instructions; one more sentence of guidance would have fixed it. Only kind C can be fixed by improving the instructions.
 - Studied three mistakes and sorted them in `eval/mistake_notes.md`:
   - NDA 4, Return (kind C): the NDA requires return on request, not upon termination. The instructions did not say how strictly to read the statement's conditions.
   - NDA 18, post-agreement possession (kind C): the NDA is silent on keeping copies, but Claude inferred from the duty to return that keeping copies was prohibited.
