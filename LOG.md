@@ -287,3 +287,29 @@ Today I learned to propose, review, and accept changes the way software teams do
 2. The most important limit is the answer key: it was made by trained annotators, not lawyers, and on one NDA it was wrong or questionable on 3 of 5 statements, so part of any score reflects errors in the key rather than in Claude.
 3. For a General Counsel: before relying on an AI tool, you need to know how often it is right, where it goes wrong, and whether its mistakes are the safe kind or the risky kind. This evaluation answers those questions with numbers, and it can be rerun whenever the instructions or the model change.
 
+## Week 3, Flex Day (December 13, 2026)
+
+- Self-check: answered all eight questions without notes. Points I tightened:
+  - This week's evaluation tested Claude against the answer key, not my playbook. My playbook only guided which five statements I chose.
+  - An answer key must be written in advance by someone else; if I wrote it after seeing Claude's answers, I would be tempted to agree with them on close calls.
+  - Give the numbers first: baseline 72%; version 2 87% (development) and 88% (held out).
+  - One overall number can hide a weak statement: version 2's 87% hid permissible development falling to 9 of 15, because the return statements gained 14 answers while development lost 5.
+  - On a lopsided statement, a high score means little: on No solicitation, always answering NotMentioned would score about 14 of 15, and Claude scored 13 of 15. The real test is the rare NDA that has a non-solicit.
+  - Apply the noise level to my own results: version 2's gain (11 answers) is real; Sonnet's lead over Haiku (4 answers) is within the noise of about 6.
+  - When describing a program, cover it from start to finish, including the report and the save.
+
+**Roadmap: `evaluate.py` in one view**
+
+| Section | In plain English | Key lines to spot | Why it exists |
+|---|---|---|---|
+| Setup (top) | Bring in the packages; load the key; create the connection to Claude | `import`, `load_dotenv()`, `client = anthropic.Anthropic()` | Nothing can reach Claude without the key and the connection |
+| A. Settings | Choose the model, the prompt version, and which NDAs | `MODEL`, `PROMPT_FILE`, `SPLIT` | One place to change between runs |
+| B. Load | Read the test set and the instructions; pick the 15 development or 5 held-out NDAs | `open("eval/test_set.json")`, `questions = ...`, `[:15]` or `[15:]` | Every run tests the same NDAs against the same answer key |
+| C. Schema | Build the answer form: one field per statement, three allowed answers | `for name in questions:`, `"enum"` | Guarantees the shape of every answer, so it can be compared |
+| D. Function | For one NDA: assemble the message, send it to Claude, check it finished, hand back the answers | `def ask_claude(...)`, `message = ... + ...`, `stop_reason` | Written once, used for every NDA |
+| E. The test | For each NDA: ask Claude, then compare each answer with the annotators', keeping count and recording mistakes | `for nda in ndas:`, `if got == expected:`, `mistakes.append(...)` | This is where the scoring happens |
+| F. Report | Print the overall score, the score for each statement, and the tokens used | `print(f"Overall: ...")` | Shows the result, and where it is weak |
+| G. Save | Save everything to a file named with the date and time | `stamp = datetime.now()...`, `json.dump(run, ...)` | No run is ever overwritten, so runs can be compared |
+
+- Week 3 synopsis
+I built an evaluation for my NDA reviewer. I tested it on 20 real NDAs against a published answer key, improved its instructions from 72% to 87% accuracy, and confirmed the gain on 5 NDAs I had held back. Along the way, I found that the answer key itself was wrong on some NDAs, which is why a lawyer's review belongs in any evaluation. I also compared two Claude models and showed that the more expensive one was not worth twelve times the cost for this task.
