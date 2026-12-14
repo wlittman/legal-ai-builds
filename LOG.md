@@ -311,5 +311,14 @@ Today I learned to propose, review, and accept changes the way software teams do
 | F. Report | Print the overall score, the score for each statement, and the tokens used | `print(f"Overall: ...")` | Shows the result, and where it is weak |
 | G. Save | Save everything to a file named with the date and time | `stamp = datetime.now()...`, `json.dump(run, ...)` | No run is ever overwritten, so runs can be compared |
 
-- Week 3 synopsis
-I built an evaluation for my NDA reviewer. I tested it on 20 real NDAs against a published answer key, improved its instructions from 72% to 87% accuracy, and confirmed the gain on 5 NDAs I had held back. Along the way, I found that the answer key itself was wrong on some NDAs, which is why a lawyer's review belongs in any evaluation. I also compared two Claude models and showed that the more expensive one was not worth twelve times the cost for this task.
+- Week 3 synopsis:
+  - I built an evaluation for my NDA reviewer. I tested it on 20 real NDAs against a published answer key, improved its instructions from 72% to 87% accuracy, and confirmed the gain on 5 NDAs I had held back. Along the way, I found that the answer key itself was wrong on some NDAs, which is why a lawyer's review belongs in any evaluation. I also compared two Claude models and showed that the more expensive one was not worth twelve times the cost for this task.
+
+## Week 4, Session 1 (December 14, 2026)
+
+OAuth is a way for a program to read my Google Drive without ever having my password. After I approve access in my browser, Google gives the program a token, a kind of permission slip. A password would open everything in my account and cannot be limited. A token can be limited to read-only Drive access, and I can revoke it at any time.
+
+The read-only scope lets the agent look at my files, but not change, delete, or share them. That is least privilege in practice.
+
+Two new files must never reach GitHub: credentials.json and token.json. The first holds my program's ID and a secret code, which identify the app to Google. The second holds the permission I granted. If it leaked, someone could read my entire Drive without signing in.
+
