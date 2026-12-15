@@ -316,9 +316,9 @@ Today I learned to propose, review, and accept changes the way software teams do
 
 ## Week 4, Session 1 (December 14, 2026)
 
-OAuth is a way for a program to read my Google Drive without ever having my password. After I approve access in my browser, Google gives the program a token, a kind of permission slip. A password would open everything in my account and cannot be limited. A token can be limited to read-only Drive access, and I can revoke it at any time.
+**Week 4, Session 1.** I connected my project to Google Drive with read-only access. I created a Contract Intake folder in my Drive and uploaded one NDA to it. In Google Cloud, I set up a project, turned on the Drive API, and registered my program as a desktop app in testing mode, with myself as the only allowed user. I then wrote two Python files. `drive_tools.py` signs in to Google and lists everything in the intake folder, and `drive_check.py` tests that tool. On the first try, I approved read-only access in my browser, and the program found the NDA. On the second try, it reused the saved permission and skipped the browser step. These Drive tools are the foundation the agent will use later this week.
 
-The read-only scope lets the agent look at my files, but not change, delete, or share them. That is least privilege in practice.
-
-Two new files must never reach GitHub: credentials.json and token.json. The first holds my program's ID and a secret code, which identify the app to Google. The second holds the permission I granted. If it leaked, someone could read my entire Drive without signing in.
+1. **OAuth** is a way for a program to read my Google Drive without ever having my password. After I approve access in my browser, Google gives the program a token, a kind of permission slip. A password would open everything in my account and cannot be limited. A token can be limited to read-only Drive access, and I can revoke it at any time.
+2. The **read-only scope** lets the agent look at my files, but not change, delete, or share them. That is least privilege in practice.
+3. `credentials.json` and `token.json` must never reach GitHub. The first holds my program's ID and a secret code, which identify the app to Google. The second holds the permission I granted. If it leaked, someone could read my entire Drive without signing in.
 
