@@ -316,18 +316,86 @@ Today I learned to propose, review, and accept changes the way software teams do
 
 ## Week 4, Session 1 (December 14, 2026)
 
-- I connected my project to Google Drive with read-only access. I created a Contract Intake folder in my Drive and uploaded one NDA to it. In Google Cloud, I set up a project, turned on the Drive API, and registered my program as a desktop app in testing mode, with myself as the only allowed user. I then wrote two Python files. `drive_tools.py` signs in to Google and lists everything in the intake folder, and `drive_check.py` tests that tool. On the first try, I approved read-only access in my browser, and the program found the NDA. On the second try, it reused the saved permission and skipped the browser step. These Drive tools are the foundation the agent will use later this week.
+- Created a Contract Intake folder in my Google Drive and uploaded the Falcon NDA (`falcon_nda.txt`).
+- Added `credentials.json` and `token.json` to `.gitignore` before either file existed.
+- In Google Cloud, set up a project, turned on the Drive API, and registered my program as a desktop app in testing mode, with myself as the only allowed user.
+- Wrote `drive_tools.py`, which signs in to Google and lists everything in the intake folder, and `drive_check.py`, which tests that tool.
+- On the first try, I approved read-only access in my browser, and the program found the NDA. On the second try, it reused the saved permission and skipped the browser step.
 
-1. **OAuth** is a way for a program to read my Google Drive without ever having my password. After I approve access in my browser, Google gives the program a token, a kind of permission slip. A password would open everything in my account and cannot be limited. A token can be limited to read-only Drive access, and I can revoke it at any time.
-2. The **read-only scope** lets the agent look at my files, but not change, delete, or share them. That is least privilege in practice.
+**Questions**
+
+1. OAuth is a way for a program to read my Google Drive without ever having my password. After I approve access in my browser, Google gives the program a token, a kind of permission slip. A password would open everything in my account and cannot be limited. A token can be limited to read-only Drive access, and I can revoke it at any time.
+2. The read-only scope lets the agent look at my files, but not change, delete, or share them. That is least privilege in practice.
 3. `credentials.json` and `token.json` must never reach GitHub. The first holds my program's ID and a secret code, which identify the app to Google. The second holds the permission I granted. If it leaked, someone could read my entire Drive without signing in.
 
 ## Week 4, Session 2 (December 15, 2026)
 
-- I built two more tools for the agent and tested all three by hand. `read_contract` reads one file from my Contract Intake folder in Drive. `reviewer.py` turns my Week 2 NDA reviewer into a function, `review_nda_text`, which works on any NDA text. `tools_check.py` then ran the tools in the order the agent will use them. It listed the folder, read the Falcon NDA, and checked it against my playbook. The results matched my Week 2 output, including the low-severity Notices issue. I also added an instruction so the issues appear in the order the clauses appear in the NDA.
+- Added `read_contract` to `drive_tools.py`. It reads one file from the intake folder.
+- Wrote `reviewer.py`, which turns my Week 2 NDA reviewer into a function, `review_nda_text`, that works on any NDA text. `review_nda.py` stays unchanged as the Week 2 record.
+- Wrote `tools_check.py`, which ran the three tools by hand in the order the agent will use them. It listed the folder, read the Falcon NDA, and checked it against my playbook.
+- The results matched my Week 2 output, including the low-severity Notices issue.
+- Added an instruction so issues are listed in the order the clauses appear in the NDA.
 
-- Limit. `read_contract` handles only Google Docs and plain text files. Word and PDF files, which make up most real contracts, come back as unreadable and go to a lawyer. I kept the scope narrow to focus on the agent design. Adding Word and PDF is the first improvement I would make.
+**Limit**
+
+- `read_contract` handles only Google Docs and plain text files. Word and PDF files, which make up most real contracts, come back as unreadable and go to a lawyer.
+- I kept the scope narrow to focus on the agent design. Adding Word and PDF is the first improvement I would make.
+
+**Questions**
 
 1. Testing each tool by hand proves each piece works on its own. When the agent runs, Claude chooses the steps, so if something breaks, I will know the problem is in the agent and not in a tool.
 2. When `read_contract` gets a file it cannot open, such as a Word file or a PDF, it returns None instead of guessing. The agent then sends that document to a lawyer. That is safer because a contracts manager should never approve a document the system was unable to read.
 3. In Week 2, the reviewer was a script that handled one fixed file and saved one fixed output. Now it is a function that takes any NDA text and hands back the review. It no longer prints or saves anything, so whatever calls it decides what to do with the result.
+
+## Week 4, Session 3 (December 16, 2026)
+
+- Wrote `agent.py`, the Contract Intake Agent itself. I give it one instruction, to process the intake folder, and Claude decides the steps.
+- It listed the folder, read the Falcon NDA, reviewed it against my playbook, and recorded a routing decision in the audit log (`outputs/intake_log.jsonl`).
+- Claude took the steps in the order I predicted. That order came from the instructions I wrote in Section B, not from code.
+- The review is a separate Claude call, and it is the only one that sees my playbook.
+
+**Result**
+
+- Final routing: needs_lawyer, decided by Rule 3 (at least one issue needs a lawyer).
+- Claude recommended the same thing, so no rule overrode it.
+- Claude's reasons led with the two high-severity issues, residuals (Section 7) and the bar on dealing with Portfolio Companies (Section 9.4). I chose to keep high-severity issues first in the reasons.
+
+**Questions**
+
+1. The agent loop is a cycle. Claude reads its instructions and the tool menu, then asks for one tool. My code runs that tool and sends the result back. Claude reads the result and asks for the next tool, until every document has a recorded decision. The loop ends when Claude says it is done or after 30 steps, a guardrail so it cannot run forever.
+2. Instructions guide Claude, but they are not a guarantee. Claude could misread a review, skip a step, label a document wrongly, or be tricked by text inside a contract. My code applies three rules after Claude recommends, using the saved review's true/false flags rather than Claude's words. If any rule applies, the document goes to a lawyer, whatever Claude said.
+3. For each document, the audit log records the time, the file, the document type, Claude's recommendation, the final routing, whether a rule overrode Claude, which rule applied, and the reasons. Each decision is added as a new line, and earlier lines are never rewritten. A legal team needs this because an automated decision must be explainable later. If anyone asks why a contract was routed a certain way, the answer is written down.
+
+**How the logic works**
+
+```mermaid
+flowchart TD
+    A["I run agent.py"] --> B["Claude reads its instructions (Section B)"]
+    B --> C{"Claude chooses the next tool"}
+
+    C -->|list_contracts| D["My code lists the Drive folder (read-only)"]
+    C -->|read_contract| E["My code reads one file (Google Doc or .txt only)"]
+    C -->|review_nda| F["reviewer.py checks the NDA against my playbook"]
+    F -.- FN["A separate Claude call: the only one that sees my playbook"]
+    F --> F2[("Review saved for the rules")]
+    D --> R["Result goes back to Claude"]
+    E --> R
+    F --> R
+    R --> C
+
+    C -->|record_decision| G["Claude recommends: can sign or needs lawyer"]
+    G --> H{"Rule 1: Is it a readable NDA?"}
+    H -->|No| L["Final: needs_lawyer"]
+    H -->|Yes| I{"Rule 2: Was it reviewed?"}
+    I -->|No| L
+    I -->|Yes| J{"Rule 3: Does any issue need a lawyer?"}
+    F2 -.-|"Rules read the saved review's true/false flags, not Claude's recommendation"| J
+    J -->|Yes| L
+    J -->|No| K["Claude's recommendation stands"]
+    L --> M[("Audit log: intake_log.jsonl")]
+    K --> M
+    M -.->|"Recorded"| R
+    M --> N["A person makes the final decision"]
+
+    C -->|"All done (end_turn)"| S["Claude prints a short summary"]
+```
