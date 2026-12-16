@@ -368,34 +368,4 @@ Today I learned to propose, review, and accept changes the way software teams do
 
 **How the logic works**
 
-```mermaid
-flowchart TD
-    A["I run agent.py"] --> B["Claude reads its instructions (Section B)"]
-    B --> C{"Claude chooses the next tool"}
-
-    C -->|list_contracts| D["My code lists the Drive folder (read-only)"]
-    C -->|read_contract| E["My code reads one file (Google Doc or .txt only)"]
-    C -->|review_nda| F["reviewer.py checks the NDA against my playbook"]
-    F -.- FN["A separate Claude call: the only one that sees my playbook"]
-    F --> F2[("Review saved for the rules")]
-    D --> R["Result goes back to Claude"]
-    E --> R
-    F --> R
-    R --> C
-
-    C -->|record_decision| G["Claude recommends: can sign or needs lawyer"]
-    G --> H{"Rule 1: Is it a readable NDA?"}
-    H -->|No| L["Final: needs_lawyer"]
-    H -->|Yes| I{"Rule 2: Was it reviewed?"}
-    I -->|No| L
-    I -->|Yes| J{"Rule 3: Does any issue need a lawyer?"}
-    F2 -.-|"Rules read the saved review's true/false flags, not Claude's recommendation"| J
-    J -->|Yes| L
-    J -->|No| K["Claude's recommendation stands"]
-    L --> M[("Audit log: intake_log.jsonl")]
-    K --> M
-    M -.->|"Recorded"| R
-    M --> N["A person makes the final decision"]
-
-    C -->|"All done (end_turn)"| S["Claude prints a short summary"]
-```
+![How the Contract Intake Agent routes a document](images/week4-agent-logic.png)
