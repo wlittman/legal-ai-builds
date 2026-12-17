@@ -369,3 +369,30 @@ Today I learned to propose, review, and accept changes the way software teams do
 **How the logic works**
 
 ![How the Contract Intake Agent routes a document](images/week4-agent-logic.png)
+
+## Week 4, Session 4 (December 17, 2026)
+
+- Added four test documents to my Contract Intake folder, alongside the Falcon NDA: a clean NDA written to match my playbook (`clean_nda.txt`), a real NDA from ContractNLI (`contractnli_nda_4.txt`), a consulting agreement with a confidentiality clause (`consulting_agreement.txt`), and a Word file the agent cannot read (`test-nda-project-falcon.docx`).
+- Ran the agent once on all five documents and checked each routing decision against my own expectation.
+- Updated `README.md` with the agent, a Guardrails section, and a credit for ContractNLI (CC BY 4.0).
+
+**Results**
+
+- Five documents, five decisions. Every routing matched my expectation, and no rule overrode Claude.
+- The Falcon NDA and ContractNLI NDA 4 went to a lawyer because at least one issue needed one.
+- The clean NDA went to the contracts manager. The review found no issues, so there was no over-flagging.
+- The consulting agreement went to a lawyer under Rule 1. The agent recognized that its confidentiality clause did not make it an NDA.
+- The Word file went to a lawyer under Rule 1 because it could not be read.
+- The audit log also holds the Falcon run from Session 3. The log is append-only, so earlier runs stay on record.
+
+**Gaps I found**
+
+- Rule 1 says "not a readable NDA" for both a readable non-NDA and an unreadable file. It should name the two cases separately.
+- For ContractNLI NDA 4, the reasons listed a medium issue before the high-severity one (an indefinite term). High-severity issues should come first.
+- The agent reads only Google Docs and plain text.
+
+**Questions**
+
+1. No routing surprised me. The closest was the consulting agreement. The decision was right, but the rule's wording ("not a readable NDA") did not fit a document that was readable and simply not an NDA.
+2. No rule overrode Claude. Claude got all five right on its own, so the rules never had to act. That shows the instructions work, but it does not test the rules. Five documents is a small sample, and a real test would include cases designed to make Claude slip.
+3. The first thing I would change is support for Word and PDF files, since most real contracts arrive in those formats. Before a legal team relied on it, I would also test it on many more NDAs and have a lawyer spot-check its decisions.
