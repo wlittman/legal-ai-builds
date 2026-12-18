@@ -396,3 +396,35 @@ Today I learned to propose, review, and accept changes the way software teams do
 1. No routing surprised me. The closest was the consulting agreement. The decision was right, but the rule's wording ("not a readable NDA") did not fit a document that was readable and simply not an NDA.
 2. No rule overrode Claude. Claude got all five right on its own, so the rules never had to act. That shows the instructions work, but it does not test the rules. Five documents is a small sample, and a real test would include cases designed to make Claude slip.
 3. The first thing I would change is support for Word and PDF files, since most real contracts arrive in those formats. Before a legal team relied on it, I would also test it on many more NDAs and have a lawyer spot-check its decisions.
+
+## Week 4, Flex Day (December 18, 2026)
+
+**Summary**
+
+This week I turned my NDA reviewer into an intake agent. It reads new contracts from a Google Drive folder with read-only access, decides what each one is, reviews the NDAs against my playbook, and routes each one to a contracts manager or a lawyer. The routing rules are enforced in code rather than left to the model, and every decision goes into an audit log. I tested it on five documents chosen to exercise every path, including one that is not an NDA and one it cannot read.
+
+**Questions**
+
+1. A fixed program follows steps my code sets. An agent is given a goal and tools and decides its own next step. My agent is told only to process the folder, and Claude decides to list, read, classify, review, and record.
+2. My program sends Claude the instructions, the tool menu, and the conversation so far. Claude names a tool and its inputs, my code runs it and sends back the result, and this repeats until Claude says it is done or the 30-step limit is reached. Claude never touches Drive itself.
+3. OAuth lets a program get permission without my password. I approve in the browser, and Google gives the program a token. A password would open everything and cannot be limited. The read-only scope lets the agent see files but not change, delete, or share them.
+4. `.env`, `credentials.json`, and `token.json`. They hold my API key, my program's identity, and the permission I granted. All three are in `.gitignore`, and I check `git status` before every commit.
+5. Instructions are followed well but not guaranteed. My code applies three rules to the saved review's flags, whatever Claude recommends. In my test, Rule 1 caught the consulting agreement and the unreadable Word file, and Rule 3 caught both flawed NDAs.
+6. For each document, the time, the document type, Claude's recommendation, the final routing, the rule applied, whether it overrode Claude, and the reasons. It makes each automated decision explainable, and appending keeps the record complete.
+7. RAG means retrieving the relevant documents first and then having the model answer from them. In my agent, retrieval is finding the contracts in Drive and reading them before review. Larger systems search big collections, such as a clause library, by meaning.
+8. Yes, for first-pass intake under human review, because it only recommends, its rules are in code, and it logs everything. First I would add Word and PDF support, then test it on many more NDAs.
+
+**How this week maps to the AI Legal Engineer skills**
+
+| Skill | What I can point to |
+| --- | --- |
+| Multi-step agentic workflows | `agent.py`, where Claude chooses the steps through tool use |
+| Workflow automation | Intake from Drive to a routing decision, with no copying and pasting |
+| Human review checkpoints and guardrails | Routing rules in code, a step limit, "recommend only," and the audit log |
+| Working with IT and InfoSec | OAuth with a read-only scope, with credentials kept out of Git |
+| RAG concepts | Retrieval in the agent (finding and reading documents before review), and how larger RAG systems extend it |
+
+**Key takeaway**
+
+- There are two Claude calls. One reviews the NDA with my playbook, and the other runs the agent and never sees the playbook.
+- My code has no understanding of contracts. It applies a fixed rule to the review's flags, so Claude's mistakes cannot reach a contracts manager.
