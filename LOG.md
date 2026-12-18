@@ -424,6 +424,16 @@ This week I turned my NDA reviewer into an intake agent. It reads new contracts 
 | Working with IT and InfoSec | OAuth with a read-only scope, with credentials kept out of Git |
 | RAG concepts | Retrieval in the agent (finding and reading documents before review), and how larger RAG systems extend it |
 
+**How the parts fit together**
+
+| Part | What it is | Where it runs | What it does |
+| --- | --- | --- | --- |
+| My program | My Python files (`agent.py`, `drive_tools.py`, `reviewer.py`) | My Mac | Runs the tools, reads Drive, enforces the routing rules, writes the audit log |
+| The agent | My program and Claude working together in a loop | My Mac and Anthropic | Takes one goal and decides its own steps |
+| Anthropic | The company that makes and runs Claude | Its servers | Answers my program's requests through the API and bills for tokens |
+| Claude (agent) | The Claude conversation in `agent.py` | Anthropic | Chooses each next step and recommends a routing; never sees my playbook |
+| Claude (reviewer) | A separate Claude call from `reviewer.py` | Anthropic | Checks one NDA against my playbook and sets the `needs_lawyer` flags |
+
 **Key takeaway**
 
 - There are two Claude calls. One reviews the NDA with my playbook, and the other runs the agent and never sees the playbook.
